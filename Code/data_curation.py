@@ -5,6 +5,7 @@ import numpy as np
 import re
 from datetime import timedelta, datetime
 from tqdm.auto import tqdm
+from post_processing import curated_text_postprocessing
 
 def curate_sample_per_patient(df_notes_mrn, df_labels=None): #notes of one mrn
     '''
@@ -210,4 +211,8 @@ def parse_umls_marked_notes(umls_marked_file_paths, df_labels=None):
             df_curated.at[k, "IMMUNO"] = immuno[i]
             df_curated.at[k, "HORMONE"] = hormone[i]
             k+=1
+
+    # text cleaning: removign duplicate sentences within and across intervals for the same patient
+    df_curated = curated_text_postprocessing(df_curated)
+    
     return df_curated

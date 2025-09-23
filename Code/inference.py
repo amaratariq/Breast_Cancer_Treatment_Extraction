@@ -6,6 +6,8 @@ import pandas as pd
 import numpy as np
 from sklearn.metrics import  classification_report
 from models import QAModelGPT2, QAModelBioGPT
+from post_processing import treatment_postprocessing
+
 
 if __name__ == "__main__":
     '''
@@ -89,13 +91,13 @@ if __name__ == "__main__":
         for tidx in range(len(treatments)):
             col_pred = treatments[tidx]+"_pred" #column to store the result
             col_gt = treatments[tidx]+"_gt" #column to store numeric gt label in 
-            gt = df.at[i, treatments_cols[treatments[tidx]]]
+            gt = df_test.at[i, treatments_cols[treatments[tidx]]]
             if gt is not None and gt:
-                text = treatments_tokens[treatments[tidx]]+" "+df.at[i, "TEXT"]
+                text = treatments_tokens[treatments[tidx]]+" "+df_test.at[i, "TEXT"]
                 label = "<TRUE>"
                 gt = 1
             else: #if label not provided - it will be set as false
-                text = treatments_tokens[treatments[tidx]]+" "+df.at[i, "TEXT"]
+                text = treatments_tokens[treatments[tidx]]+" "+df_test.at[i, "TEXT"]
                 label = "<FALSE>"
                 gt = 0
             label = torch.tensor(tokenizer(label)["input_ids"][-1]).unsqueeze(0).unsqueeze(0)
@@ -107,11 +109,12 @@ if __name__ == "__main__":
             attention_mask = torch.cat((inp["attention_mask"], torch.tensor([0]).unsqueeze(0)), dim=1) #ignore hr label
             attention_mask[input_ids==tokenizer.pad_token_id] = 0      
 
-            out = qamodel(input_ids = x["input_ids"].to(device), attention_mask = x["attention_mask"].to(device))
+            out = qamodel(input_ids.to(device), attention_mask.to(device))
             prob = torch.nn.Sigmoid()(out.logits[..., -1, -2]).detach().cpu().numpy()#pick the probability of <TRUE> , logits have been shifted inside
 
             df_test.at[i, col_pred] = prob.item()
             df_test.at[i, col_gt] = gt
+
     df_test.to_csv(save_dir+"test_set_w_predictions.csv", index=False)
 
 
