@@ -98,7 +98,7 @@ if __name__ == "__main__":
     sys.stdout.flush()
 
     if "gpt2" in model_path:
-        from transformers import GPT2Tokenizer, GPT2LMHeadModel, PreTrainedModel
+        from transformers import GPT2Tokenizer
         tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
         tokenizer.pad_token = tokenizer.eos_token
         special_tokens_dict = {'additional_special_tokens': ['<SURGERY>',  '<RADIATION>', '<CHEMOTHERAPY>','<TARGETTEDTHERAPY>',  '<ENDOCRINE>']}
@@ -109,7 +109,7 @@ if __name__ == "__main__":
         qamodel = QAModelGPT2.from_pretrained(model_path)
         qamodel.resize_token_embeddings(len(tokenizer))
     else:
-        from transformers import BioGptTokenizer, BioGptForCausalLM
+        from transformers import BioGptTokenizer
         tokenizer = BioGptTokenizer.from_pretrained("microsoft/biogpt")
         tokenizer.pad_token = tokenizer.eos_token
 
@@ -160,7 +160,7 @@ if __name__ == "__main__":
     if do_train:
 
         from transformers import  Trainer, TrainingArguments
-        from transformers import EarlyStoppingCallback, 
+        from transformers import EarlyStoppingCallback 
 
 
         training_args = TrainingArguments(
